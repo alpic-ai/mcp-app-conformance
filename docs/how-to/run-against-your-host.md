@@ -22,6 +22,7 @@ Wherever your host lets you add a **custom MCP server / connector**, paste the U
 
 - **ChatGPT** — Settings → Connectors / Apps → add a custom MCP server.
 - **Claude** — Settings → Connectors → add a custom connector.
+- **GitHub Copilot app** — open Customize → Add extension → MCP Server, select HTTP, then add the server by URL. Enable MCP Apps in Settings if needed.
 - **Alpic playground / other clients** — add the server by URL.
 
 ## 2. Run the suite
@@ -42,7 +43,7 @@ sandboxed iframe. In the runner, click **Run conformance tests**.
 ## 3. Watch it run
 
 The runner connects over the host's `postMessage` / JSON-RPC bridge and executes
-the **12 in-view tests** in place. Each row shows its ID, the spec clause, the
+the registered tests in place. Each row shows its ID, the spec clause, the
 vantage, and a live status.
 
 ## 4. Read the results
@@ -73,6 +74,24 @@ See the [Host conformance catalogue](../reference/catalogue.md) for what each te
 ID checks, its clause, and its caveat, and [How the conformance model
 works](../explanation/conformance-model.md) for why some requirements can't be
 measured from inside the iframe at all.
+
+## GitHub Copilot on macOS
+
+The Copilot desktop app renders MCP Apps in WKWebView on macOS. Run the suite in a new
+Copilot chat and record the verdicts from the results groups. The desktop driver's
+Playwright/CDP workflow requires a Chromium debugging endpoint.
+
+The [December 14, 2026 run](../../runner/out/copilot/results-20261214-225600.json)
+used Copilot 1.7.0 on macOS 26.7.3 with the hosted conformance server. The MCP
+handshake reported `github-app` 0.1.0. The run completed with 23 passes, 2 failures,
+and 8 skips. The operator verified the external documentation link and the
+downloaded text fixture. The app-generated message appeared in the chat during
+an earlier attempt. That verdict was left as a skip in the recorded run after the
+app remounted during the earlier attempt.
+
+The suite flagged the intermediate sandbox proxy check. The draft sampling check
+failed because the host advertised no sampling capability. The run used the
+in-app verdicts, so it has no per-test timings.
 
 ## Troubleshooting
 

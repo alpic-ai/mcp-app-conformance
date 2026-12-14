@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Clause, Status } from "../../shared/protocol.js";
-import type { ResultsFile } from "./results.js";
+import type { ManualResultsFile, ResultsFile } from "./results.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -38,7 +38,8 @@ interface CatalogueEntry {
   askAgent?: boolean;
 }
 
-type LoadedResults = ResultsFile & { _file: string };
+type ReportResultsFile = ResultsFile | ManualResultsFile;
+type LoadedResults = ReportResultsFile & { _file: string };
 
 function esc(s: string): string {
   return s
@@ -57,9 +58,10 @@ function latestResult(hostDir: string): LoadedResults | null {
   const file = files[files.length - 1];
   // Tolerate the legacy Python driver's `rows` key (pre-TS-migration artifacts)
   // alongside the new `results` key so the matrix stays populated until a re-run.
-  const d = JSON.parse(readFileSync(join(hostDir, file), "utf8")) as ResultsFile & {
+  const d = JSON.parse(readFileSync(join(hostDir, file), "utf8")) as ReportResultsFile & {
     rows?: ResultsFile["results"];
   };
+  if ("captureMethod" in d) return { ...d, _file: file };
   return { ...d, results: d.results ?? d.rows ?? [], _file: file };
 }
 
@@ -93,7 +95,7 @@ function main(): number {
     }
   }
   const hosts = Object.keys(results);
-  const byHostRow: Record<string, Record<string, ResultsFile["results"][number]>> = {};
+  const byHostRow: Record<string, Record<string, ReportResultsFile["results"][number]>> = {};
   for (const h of hosts) {
     byHostRow[h] = {};
     for (const row of results[h].results ?? []) byHostRow[h][row.id] = row;
@@ -130,7 +132,11 @@ function main(): number {
     if (existsSync(join(ROOT, "docs", "recordings", `${h}.webm`))) {
       rec = `<div class="host-meta"><button type="button" class="rec-link" onclick="openRec('${h}')">▶ recording</button></div>`;
     }
-    const info = results[h].hostInfo;
+    const run = results[h];
+    const capture = "captureMethod" in run
+      ? '<div class="host-meta">Manual capture</div>'
+      : "";
+    const info = run.hostInfo;
     const implLabel = info
       ? [info.title ?? info.name, info.version].filter(Boolean).join(" ")
       : "";
@@ -139,7 +145,7 @@ function main(): number {
       : "";
     return (
       `<th class="host"><div class="host-name">${esc(HOST_LABEL[h] ?? h)}</div>${impl}` +
-      `<div class="host-meta">${esc(fmtTime(results[h].capturedAt))}</div>${rec}</th>`
+      `<div class="host-meta">${esc(fmtTime(run.capturedAt))}</div>${capture}${rec}</th>`
     );
   };
 
