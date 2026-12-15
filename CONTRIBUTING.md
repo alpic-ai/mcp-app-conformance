@@ -28,6 +28,11 @@ npm run how-it-works                    # + npm run architecture → docs/*.html
 
 ## Layout
 
+For a new results column, add the host's display name, logo filename, and source to
+`runner/platforms.json` using its `runner/out/` folder name. Store the logo in
+`docs/assets/platforms/` and run `npm run report`. Hosts without a config entry still
+appear under their folder name.
+
 | Path | What |
 |------|------|
 | `shared/protocol.ts` | The typed contract — `CapabilityRequest`/`CapabilityResult`, `SuitePoll`, the channel. Imported by both sides. |

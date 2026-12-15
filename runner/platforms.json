@@ -1,0 +1,37 @@
+{
+  "chatgpt": {
+    "name": "ChatGPT",
+    "logo": "chatgpt.png",
+    "source": "https://chatgpt.com/cdn/assets/startup-v2/optimized/assets/favicon-180x180.9e0103ce69.png"
+  },
+  "claude": {
+    "name": "Claude",
+    "logo": "claude.png",
+    "source": "https://claude.com/icon.png"
+  },
+  "copilot": {
+    "name": "GitHub Copilot",
+    "logo": "copilot.svg",
+    "source": "https://github.com/primer/octicons/blob/3f36397ea8dc694ec2e5f10440a8a1baa19acaa7/icons/copilot-24.svg"
+  },
+  "cursor": {
+    "name": "Cursor",
+    "logo": "cursor.png",
+    "source": "https://cursor.com/marketing-static/icon-192x192-light.png"
+  },
+  "goose": {
+    "name": "Goose",
+    "logo": "goose.png",
+    "source": "https://github.com/block/goose/blob/15cda932133cdb79b3f2212f840b58e6d17bae11/ui/desktop/src/images/icon-512.png"
+  },
+  "mistral": {
+    "name": "Le Chat",
+    "logo": "mistral.svg",
+    "source": "https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/mistral-color.svg"
+  },
+  "playground": {
+    "name": "Alpic Playground",
+    "logo": "playground.png",
+    "source": "Alpic marketing design system, assets/alpic-mark-pink.png"
+  }
+}

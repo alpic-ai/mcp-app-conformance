@@ -10,6 +10,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const OUT = join(ROOT, "runner", "out");
 const CATALOGUE = join(ROOT, "catalogue.json");
+const PLATFORMS = join(ROOT, "runner", "platforms.json");
 
 const SPEC_URL: Record<string, string> = {
   "2026-01-26":
@@ -18,7 +19,6 @@ const SPEC_URL: Record<string, string> = {
     "https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/draft/apps.mdx?plain=1",
 };
 const CLAUSE_ORDER: Clause[] = ["MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "MAY"];
-const HOST_LABEL: Record<string, string> = { playground: "alpic-playground" };
 const STATUS_CLASS: Record<string, string> = {
   PASS: "pass",
   FAIL: "fail",
@@ -87,6 +87,9 @@ function specLink(e: CatalogueEntry): string {
 
 function main(): number {
   const catalogue = JSON.parse(readFileSync(CATALOGUE, "utf8")) as CatalogueEntry[];
+  const platforms = new Map<string, { name: string; logo: string }>(
+    Object.entries(JSON.parse(readFileSync(PLATFORMS, "utf8"))),
+  );
   const results: Record<string, LoadedResults> = {};
   if (existsSync(OUT)) {
     for (const name of readdirSync(OUT).sort()) {
@@ -105,7 +108,7 @@ function main(): number {
 
   const cell = (host: string, rid: string): string => {
     const row = byHostRow[host][rid];
-    if (!row) return '<td class="st notrun">·</td>';
+    if (!row) return '<td class="st notrun"><span class="status-pill" aria-label="Not run">·</span></td>';
     const status = (row.status ?? "").toString().trim();
     const cls = STATUS_CLASS[status] ?? "skip";
     const parts = [row.message, row.caveat].filter((p): p is string => Boolean(p));
@@ -121,7 +124,7 @@ function main(): number {
       values[key] = JSON.stringify(row.value, null, 2);
       val = `<button type="button" class="val-link" onclick="openVal('${key}')" title="Show the value the host provided">ⓥ</button>`;
     }
-    return `<td class="st ${cls}${has}">${esc(status || "—")}${val}${tip}</td>`;
+    return `<td class="st ${cls}${has}"><span class="status-pill">${esc(status || "—")}</span>${val}${tip}</td>`;
   };
 
   const impl = catalogue.filter((e) => e.implemented);
@@ -129,9 +132,14 @@ function main(): number {
   const ncol = 1 + hosts.length;
 
   const hostHeader = (h: string): string => {
+    const platform = platforms.get(h);
+    const name = platform?.name ?? h;
+    const logo = platform
+      ? `<img class="host-logo" src="assets/platforms/${esc(platform.logo)}" width="26" height="26" alt="">`
+      : "";
     let rec = "";
     if (existsSync(join(ROOT, "docs", "recordings", `${h}.webm`))) {
-      rec = `<div class="host-meta"><button type="button" class="rec-link" onclick="openRec('${h}')">▶ recording</button></div>`;
+      rec = `<div class="host-meta"><button type="button" class="rec-link" onclick="openRec('${h}')" aria-label="Watch ${esc(name)} recording">▶ Recording</button></div>`;
     }
     const run = results[h];
     const capture = "captureMethod" in run
@@ -144,9 +152,13 @@ function main(): number {
     const impl = implLabel
       ? `<div class="host-meta" title="MCP client implementation reported by the host">${esc(implLabel)}</div>`
       : "";
+    const stamp = fmtTime(run.capturedAt);
+    const date = run.capturedAt
+      ? `<div class="host-meta"><time datetime="${esc(run.capturedAt)}" title="${esc(stamp)}">${esc(/^\d{4}-\d{2}-\d{2}/.exec(stamp)?.[0] ?? stamp)}</time></div>`
+      : "";
     return (
-      `<th class="host"><div class="host-name">${esc(HOST_LABEL[h] ?? h)}</div>${impl}` +
-      `<div class="host-meta">${esc(fmtTime(run.capturedAt))}</div>${capture}${rec}</th>`
+      `<th class="host" scope="col"><div class="host-identity">${logo}<span class="host-name">${esc(name)}</span></div>` +
+      `${date}${impl}${capture}${rec}</th>`
     );
   };
 
@@ -182,13 +194,13 @@ function main(): number {
   }
 
   const generated = localStamp();
-  const hostlist = hosts.map(esc).join(", ") || "no results yet — run the driver";
   const valuesJs = JSON.stringify(values);
   const doc = `${siteStart("results", "Results", "MCP Apps <span>Conformance</span>", "Compare how hosts implement the MCP Apps specification, requirement by requirement.")}
-<div class="results-head"><h2>Host results</h2><p class="gen">Generated ${generated} · hosts: ${hostlist}</p></div>
-<p class="note">Single run per host, with some verdicts confirmed manually. A FAIL under SHOULD or MAY means the behavior wasn't observed, not that the host violated the spec.</p>
-<div class="legend"><span class="pass">PASS</span><span class="fail">FAIL / TIMEOUT</span><span class="notrun">NOT RUN</span><p>Hover over a result for details, or follow a spec link to read the requirement.</p></div>
-${tableFrame("Host results matrix", `<table class="matrix"><thead><tr><th class="corner">Test</th>${headCells}</tr></thead><tbody>${body}</tbody></table>`, true)}
+<div class="results-head"><h2>Host results</h2><p class="gen">${hosts.length} ${hosts.length === 1 ? "platform" : "platforms"} · ${impl.length} tests · Generated ${generated.slice(0, 10)}</p></div>
+<p class="note">One run per platform. A FAIL under SHOULD or MAY means the behavior wasn't observed, not that the host violated the spec.</p>
+<div class="legend" aria-label="Result key"><span class="status-pill pass">PASS</span><span class="status-pill fail">FAIL / TIMEOUT</span><span class="status-pill notrun">NOT RUN</span><p>Hover over a result for details.</p></div>
+${tableFrame("Host results matrix", `<table class="matrix"><thead><tr><th class="corner" scope="col">Test</th>${headCells}</tr></thead><tbody>${body}</tbody></table>`, true)}
+<p class="note">Some verdicts were confirmed manually. Follow a spec link to read the requirement.</p>
 ${pend ? `<h2>Not yet implemented</h2>\n${tableFrame("Not yet implemented tests", pend)}` : ""}
 <dialog id="val-dialog" class="val-dialog" aria-labelledby="val-title">
   <div class="val-head"><h2 id="val-title">value</h2><button type="button" class="val-close" aria-label="Close" onclick="document.getElementById('val-dialog').close()">×</button></div>
