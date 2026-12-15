@@ -1,32 +1,30 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>MCP Apps Conformance — how it works</title>
-<style>
-  :root { --line:#e6e8ec; --muted:#5b6573; --accent:#1a73e8; --ink:#171a1f; --bg:#fff; }
-  * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:1040px; padding:32px 28px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); line-height:1.5; }
-  a.back { color:var(--accent); text-decoration:none; font-size:13px; }
-  h1 { font-size:20px; margin:8px 0 4px; }
-  h2 { font-size:16px; margin:32px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line); }
-  h3 { font-size:14px; margin:20px 0 2px; }
-  .gen { color:var(--muted); font-size:12px; margin-bottom:8px; }
-  .desc { color:var(--muted); font-size:13px; margin:2px 0 8px; }
-  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
-  .count { color:var(--muted); font-weight:400; font-size:12px; }
-  .tag { font-size:10px; color:#8250df; background:#f3eefc; border-radius:5px; padding:1px 6px; margin-left:4px; }
-  .pipeline { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:16px 18px; font-size:13px; }
-  .pipeline ol { margin:0; padding-left:20px; } .pipeline li { margin:6px 0; }
-  .pipeline code { font-family:ui-monospace,Menlo,monospace; font-size:12px; background:#eef1f4; padding:1px 5px; border-radius:4px; }
-  table { border-collapse:collapse; width:100%; font-size:13px; margin:6px 0 4px; }
-  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
-  th { background:#f6f8fa; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#3c4043; }
-  table.tests td { border-left:none; border-right:none; }
-  table.tests a { color:var(--accent); text-decoration:none; } table.tests a:hover { text-decoration:underline; }
-  td.concern { font-weight:600; white-space:nowrap; }
-  .note { color:var(--muted); font-size:12px; font-style:italic; margin-top:8px; }
-</style></head><body>
-<a class="back" href="index.html">← Results</a>
-<h1>How the conformance suite works</h1>
-<div class="gen">Generated 2026-07-22 17:41</div>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works | MCP Apps Conformance</title>
+<link rel="icon" href="assets/alpic-favicon-pink.png">
+<link rel="stylesheet" href="assets/site.css">
+</head><body class="page-method">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="site-identity"><a href="https://alpic.ai/"><img src="assets/alpic-logo-dark.svg" width="82" height="16" alt="Alpic"></a><span>Labs</span></div>
+    <nav aria-label="Conformance pages">
+      <a href="./">Results</a>
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/alpic-ai/mcp-app-conformance">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<section class="hero" aria-labelledby="page-title">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">[ ALPIC LABS / How it works ]</p>
+    <h1 id="page-title">How the conformance <span>suite works</span></h1>
+    <p class="hero-lede">Follow a test from the MCP server to the host, and see how each result is decided.</p>
+  </div>
+</section>
+<main id="content" class="wrap" tabindex="-1">
+<div class="gen">Generated 2026-12-15 11:20</div>
 
 <h2>The pipeline</h2>
 <div class="pipeline"><ol>
@@ -45,5 +43,9 @@
 
 <h2>Where the driver overfits the host</h2>
 <p class="desc">The driver clicks real product UIs, not an API, so it hard-codes host-specific selectors and flows. These are brittle to host redesigns.</p>
-<table><thead><tr><th>Concern</th><th>chatgpt</th><th>claude</th><th>alpic-playground</th></tr></thead><tbody><tr><td class="concern">Launch prompt</td><td class="mono">#prompt-textarea, “run @app” (mention picker, 2× Enter)</td><td class="mono">ProseMirror div[contenteditable], “run app”, 1 Enter</td><td class="mono">textarea[name=&quot;message&quot;], Enter</td></tr><tr><td class="concern">Widget iframe</td><td class="mono">iframe[src*=&quot;oaiusercontent&quot;]</td><td class="mono">iframe[src*=&quot;claudemcpcontent&quot;]</td><td class="mono">iframe (same-origin)</td></tr><tr><td class="concern">Dismiss host chrome</td><td class="mono">“Got it” modal</td><td class="mono">“Accept All Cookies” banner</td><td class="mono">—</td></tr><tr><td class="concern">Permission dialog</td><td class="mono">“Open link” (as &lt;a&gt;), “Download”</td><td class="mono">“Open link” / “Download” (as &lt;button&gt;), “Allow”</td><td class="mono">—</td></tr><tr><td class="concern">Send a ui/message</td><td class="mono">sent directly</td><td class="mono">drafts into composer → “Replace current text?” + button[aria-label=&quot;Send message&quot;]</td><td class="mono">—</td></tr><tr><td class="concern">Verify a conversation turn</td><td class="mono">/backend-api/conversation/&lt;id&gt; API</td><td class="mono">scrape document.body.innerText</td><td class="mono">scrape innerText</td></tr><tr><td class="concern">Reset display mode</td><td class="mono">real-click “Reset to inline” (gesture-gated)</td><td class="mono">programmatic requestDisplayMode works</td><td class="mono">—</td></tr></tbody></table>
+<div class="table-frame" role="region" aria-label="Host-specific differences" tabindex="0"><table><thead><tr><th>Concern</th><th>chatgpt</th><th>claude</th><th>alpic-playground</th></tr></thead><tbody><tr><td class="concern">Launch prompt</td><td class="mono">#prompt-textarea, “run @app” (mention picker, 2× Enter)</td><td class="mono">ProseMirror div[contenteditable], “run app”, 1 Enter</td><td class="mono">textarea[name=&quot;message&quot;], Enter</td></tr><tr><td class="concern">Widget iframe</td><td class="mono">iframe[src*=&quot;oaiusercontent&quot;]</td><td class="mono">iframe[src*=&quot;claudemcpcontent&quot;]</td><td class="mono">iframe (same-origin)</td></tr><tr><td class="concern">Dismiss host chrome</td><td class="mono">“Got it” modal</td><td class="mono">“Accept All Cookies” banner</td><td class="mono">—</td></tr><tr><td class="concern">Permission dialog</td><td class="mono">“Open link” (as &lt;a&gt;), “Download”</td><td class="mono">“Open link” / “Download” (as &lt;button&gt;), “Allow”</td><td class="mono">—</td></tr><tr><td class="concern">Send a ui/message</td><td class="mono">sent directly</td><td class="mono">drafts into composer → “Replace current text?” + button[aria-label=&quot;Send message&quot;]</td><td class="mono">—</td></tr><tr><td class="concern">Verify a conversation turn</td><td class="mono">/backend-api/conversation/&lt;id&gt; API</td><td class="mono">scrape document.body.innerText</td><td class="mono">scrape innerText</td></tr><tr><td class="concern">Reset display mode</td><td class="mono">real-click “Reset to inline” (gesture-gated)</td><td class="mono">programmatic requestDisplayMode works</td><td class="mono">—</td></tr></tbody></table></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner"><span>MCP Apps Conformance</span><a href="https://alpic.ai/">Built by Alpic <span aria-hidden="true">↗</span></a></div>
+</footer>
 </body></html>

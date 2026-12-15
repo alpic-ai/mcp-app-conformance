@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { siteEnd, siteStart, tableFrame } from "./site.js";
 import type { Clause } from "../../shared/protocol.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -143,34 +144,7 @@ function main(): number {
 	).join("");
 
 	const generated = localStamp();
-	const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>MCP Apps Conformance — how it works</title>
-<style>
-  :root { --line:#e6e8ec; --muted:#5b6573; --accent:#1a73e8; --ink:#171a1f; --bg:#fff; }
-  * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:1040px; padding:32px 28px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); line-height:1.5; }
-  a.back { color:var(--accent); text-decoration:none; font-size:13px; }
-  h1 { font-size:20px; margin:8px 0 4px; }
-  h2 { font-size:16px; margin:32px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line); }
-  h3 { font-size:14px; margin:20px 0 2px; }
-  .gen { color:var(--muted); font-size:12px; margin-bottom:8px; }
-  .desc { color:var(--muted); font-size:13px; margin:2px 0 8px; }
-  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
-  .count { color:var(--muted); font-weight:400; font-size:12px; }
-  .tag { font-size:10px; color:#8250df; background:#f3eefc; border-radius:5px; padding:1px 6px; margin-left:4px; }
-  .pipeline { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:16px 18px; font-size:13px; }
-  .pipeline ol { margin:0; padding-left:20px; } .pipeline li { margin:6px 0; }
-  .pipeline code { font-family:ui-monospace,Menlo,monospace; font-size:12px; background:#eef1f4; padding:1px 5px; border-radius:4px; }
-  table { border-collapse:collapse; width:100%; font-size:13px; margin:6px 0 4px; }
-  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
-  th { background:#f6f8fa; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#3c4043; }
-  table.tests td { border-left:none; border-right:none; }
-  table.tests a { color:var(--accent); text-decoration:none; } table.tests a:hover { text-decoration:underline; }
-  td.concern { font-weight:600; white-space:nowrap; }
-  .note { color:var(--muted); font-size:12px; font-style:italic; margin-top:8px; }
-</style></head><body>
-<a class="back" href="index.html">← Results</a>
-<h1>How the conformance suite works</h1>
+	const doc = `${siteStart("method", "How it works", "How the conformance <span>suite works</span>", "Follow a test from the MCP server to the host, and see how each result is decided.")}
 <div class="gen">Generated ${generated}</div>
 
 <h2>The pipeline</h2>
@@ -190,8 +164,8 @@ ${bucketSections}
 
 <h2>Where the driver overfits the host</h2>
 <p class="desc">The driver clicks real product UIs, not an API, so it hard-codes host-specific selectors and flows. These are brittle to host redesigns.</p>
-<table><thead><tr><th>Concern</th>${overfitHead}</tr></thead><tbody>${overfitBody}</tbody></table>
-</body></html>`;
+${tableFrame("Host-specific differences", `<table><thead><tr><th>Concern</th>${overfitHead}</tr></thead><tbody>${overfitBody}</tbody></table>`)}
+${siteEnd}`;
 
 	const out = join(ROOT, "docs", "how-it-works.html");
 	mkdirSync(dirname(out), { recursive: true });
