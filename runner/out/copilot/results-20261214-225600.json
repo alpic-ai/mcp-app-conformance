@@ -1,0 +1,325 @@
+{
+  "host": "copilot",
+  "appName": "MCP Apps Conformance",
+  "hostInfo": {
+    "name": "github-app",
+    "version": "0.1.0"
+  },
+  "capturedAt": "2026-12-14T22:56:00Z",
+  "captureMethod": "manual",
+  "counts": {
+    "PASS": 23,
+    "FAIL": 2,
+    "TIMEOUT": 0,
+    "SKIP": 8,
+    "NOTRUN": 0
+  },
+  "results": [
+    {
+      "id": "lifecycle/initialize-capabilities",
+      "name": "ui/initialize returns hostCapabilities",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "status": "PASS"
+    },
+    {
+      "id": "lifecycle/tool-input",
+      "name": "host sends tool-input after initialize",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Captured via the ontoolinput callback (registered before connect). TIMEOUT means the host never sent it for the launching tool.",
+      "status": "PASS"
+    },
+    {
+      "id": "lifecycle/tool-result",
+      "name": "host sends tool-result on completion",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Captured via ontoolresult. Some hosts may not replay tool-result for the tool that launched the view — TIMEOUT flags that.",
+      "status": "PASS"
+    },
+    {
+      "id": "lifecycle/tool-input-partial-stop",
+      "name": "host stops tool-input-partial once tool-input is sent",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Only catches a violation if the host actually streams partials; our launcher tool has no streamable args, so this usually passes vacuously (0 partials observed).",
+      "status": "PASS"
+    },
+    {
+      "id": "context/initialize-hostcontext",
+      "name": "ui/initialize result carries hostContext",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "SHOULD",
+      "caveat": "SHOULD, not MUST — a host may legitimately omit hostContext, which would FAIL here. We assert presence; a richer version would only validate shape when present.",
+      "status": "PASS"
+    },
+    {
+      "id": "context/theme-variables",
+      "name": "host provides theme CSS variables (styles.variables)",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MAY",
+      "caveat": "Optional (MAY). Signal only — inspect the exact values in the Inspector panel.",
+      "status": "PASS"
+    },
+    {
+      "id": "context/light-dark",
+      "name": "theme-aware values use CSS light-dark()",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "SHOULD",
+      "caveat": "SHOULD, and only observable when the host passes style variables. Non-color variables (radii, shadows) legitimately don't use light-dark(), so this is a signal, not a hard fail.",
+      "status": "PASS"
+    },
+    {
+      "id": "context/theme-fonts",
+      "name": "host provides custom fonts (styles.css.fonts)",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MAY",
+      "caveat": "Optional (MAY). Signal only — inspect the font CSS in the Inspector panel.",
+      "status": "PASS"
+    },
+    {
+      "id": "context/context-changed",
+      "name": "host notifies the view when the theme changes",
+      "vantage": "in-view",
+      "manual": true,
+      "clause": "MAY",
+      "caveat": "The Runner toggles the host theme and the view resolves on the hostcontextchanged notification. SKIP if the host doesn't emit it (e.g. theme pinned, not following the OS).",
+      "status": "SKIP",
+      "message": "Host theme change was skipped for this run."
+    },
+    {
+      "id": "tools/proxy-call",
+      "name": "host proxies tools/call to the server",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "The server also sees this call directly, so it can be corroborated server-side.",
+      "status": "PASS"
+    },
+    {
+      "id": "visibility/app-tool-call-guard",
+      "name": "host rejects app call to a model-only tool",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Covers the app→tool direction only. The complementary `visibility/app-tool-hidden` (tool absent from the *agent's* list) needs the agent vantage and isn't measurable here.",
+      "status": "PASS"
+    },
+    {
+      "id": "visibility/app-tool-hidden",
+      "name": "host hides app-only tools from the agent",
+      "vantage": "host",
+      "manual": true,
+      "clause": "MUST NOT",
+      "caveat": "`conformance_probe` is app-only (visibility [\"app\"]) so it must not be in the model-facing tools/list. Uses the desktop-host tool-list affordance if available, else the agent's own (truthful) enumeration.",
+      "status": "SKIP",
+      "message": "The model's tool list was not captured."
+    },
+    {
+      "id": "display/return-resulting-mode",
+      "name": "ui/request-display-mode returns the resulting mode",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Requests the current mode ('inline') to avoid a disruptive change, but a host may still re-render as a side effect.",
+      "status": "PASS"
+    },
+    {
+      "id": "display/no-undeclared-mode",
+      "name": "host does not switch to an undeclared display mode",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST NOT",
+      "caveat": "We declare only inline/fullscreen in appCapabilities, then request the undeclared 'pip'.",
+      "status": "PASS"
+    },
+    {
+      "id": "display/unavailable-returns-current",
+      "name": "unavailable mode request returns the current mode",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "SHOULD",
+      "caveat": "Probes a mode absent from the host's own availableDisplayModes. Passes vacuously if the host advertises all of them (nothing can be unavailable); skips if it advertises none. Assumes the current mode is stable between reading hostContext and the request.",
+      "status": "PASS"
+    },
+    {
+      "id": "security/sandbox-distinct-origin",
+      "name": "host and sandbox have different origins",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Host ≠ Sandbox. The View runs same-origin inside the Sandbox, so this checks window.top (the host), not window.parent (the sandbox). Opened top-level (no host), window.top === self and this FAILs — correct, it's not in a host.",
+      "status": "PASS"
+    },
+    {
+      "id": "security/sandbox-permissions",
+      "name": "sandbox grants allow-scripts + allow-same-origin",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Inferred: scripts executing ⇒ allow-scripts; non-opaque window.origin ⇒ allow-same-origin.",
+      "status": "PASS"
+    },
+    {
+      "id": "security/csp-allow-declared",
+      "name": "declared connectDomains origin is allowed",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "The runner declares connectDomains: [\"https://modelcontextprotocol.io/\"]. ⚠️ a network failure also reads as \"not allowed\", so the origin must be reachable.",
+      "status": "PASS"
+    },
+    {
+      "id": "security/csp-no-loosening",
+      "name": "undeclared origin stays blocked when a CSP is declared",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST NOT",
+      "caveat": "Backed by csp-allow-declared as the positive control: the declared origin works, so blocking this one is genuinely the CSP, not a blanket fetch failure.",
+      "status": "PASS"
+    },
+    {
+      "id": "security/csp-construct-from-domains",
+      "name": "host constructs the CSP from the declared domains",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Reads the applied CSP via a <meta> tag or the securitypolicyviolation event's originalPolicy. ⚠️ if the host delivers CSP only by HTTP header and no violation fires (or originalPolicy is redacted), it can't be read.",
+      "status": "PASS"
+    },
+    {
+      "id": "security/sandbox-proxy-required",
+      "name": "the View is wrapped in an intermediate sandbox proxy",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Paired with sandbox-distinct-origin (Host != Sandbox): window.parent (the sandbox) != window.top (the host) proves an intermediate proxy frame. Opened top-level, window.top === self and this FAILs — correct, it's not in a host.",
+      "status": "FAIL",
+      "message": "the View is a direct child of the host top — no intermediate sandbox proxy frame between the View and the host"
+    },
+    {
+      "id": "security/iframe-sandboxed",
+      "name": "host renders the View in a sandboxed iframe",
+      "vantage": "host",
+      "manual": true,
+      "clause": "MUST",
+      "caveat": "Operator-read: the sandboxed View's content is cross-origin, but the <iframe> element (and its sandbox attribute) lives in the host document and is readable. Asserts the host uses at least one sandboxed iframe.",
+      "status": "SKIP",
+      "message": "Host iframe attributes were unavailable to the operator."
+    },
+    {
+      "id": "security/csp-audit-log",
+      "name": "host logs the CSP configuration for security review",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Operator-observable only: scans the browser console for a logged CSP; a host that logs server-side (not the console) reads as a fail here.",
+      "status": "SKIP",
+      "message": "Host console output was unavailable to the operator."
+    },
+    {
+      "id": "dimensions/listen-size-changed",
+      "name": "host resizes the iframe on size-changed (flexible mode)",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MUST",
+      "caveat": "Flexible mode only (returns vacuously if the host pins a fixed height). Relies on autoResize reporting the taller content and the view's window.innerHeight reflecting the resize; the host may clamp to maxHeight.",
+      "status": "PASS"
+    },
+    {
+      "id": "capabilities/server-passthrough",
+      "name": "host forwards resources/list from the view to the server",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "SHOULD",
+      "caveat": "Exercises resources/list passthrough (distinct from tools/proxy-call's tools/call). Gated on the host advertising serverResources.",
+      "status": "PASS"
+    },
+    {
+      "id": "capabilities/content-modalities",
+      "name": "host declares content-block modalities for message / update-model-context",
+      "vantage": "in-view",
+      "manual": false,
+      "clause": "MAY",
+      "caveat": "Draft (specification/draft). Signal only — reports the SupportedContentBlockModalities the host advertises.",
+      "status": "PASS"
+    },
+    {
+      "id": "links/open-external",
+      "name": "ui/open-link opens the URL",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Host-vantage: the sandboxed view can't see the host open a tab, so the Runner triggers ui/open-link and verifies a tab opened (accepting a consent dialog if shown; some hosts open with none).",
+      "status": "PASS"
+    },
+    {
+      "id": "messages/add-to-conversation",
+      "name": "ui/message is added to the conversation",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Host-vantage: the view can't read the host's conversation, so the Runner confirms the marker appeared (some hosts draft into the composer — commitDraftedMessage sends it).",
+      "status": "SKIP",
+      "message": "Skipped in the recorded run. The fixture marker was observed in the chat during an earlier attempt."
+    },
+    {
+      "id": "model-context/provide-future-turns",
+      "name": "ui/update-model-context reaches the model next turn",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Multi-turn, host-vantage: seeds ui/update-model-context then asks the agent to recall it; confirms the host fed the context to the model on the following turn.",
+      "status": "SKIP",
+      "message": "Follow-up conversation checks were skipped after Copilot remounted the app during the earlier attempt."
+    },
+    {
+      "id": "model-context/last-wins",
+      "name": "only the last of several model-context updates reaches the model",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Sends two updates before the next user message; the reply should carry the fresh code, not the stale one. Weak if the agent doesn't echo the code verbatim.",
+      "status": "SKIP",
+      "message": "Follow-up conversation checks were skipped after Copilot remounted the app during the earlier attempt."
+    },
+    {
+      "id": "sampling/create-message",
+      "name": "sampling/createMessage returns a completion",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Draft. Capability-gated. The host has full discretion (model selection, rate limiting, user approval); the Runner triggers the call, may approve it, and confirms the reply.",
+      "status": "FAIL",
+      "message": "host does not advertise the sampling capability"
+    },
+    {
+      "id": "download-file/confirm",
+      "name": "ui/download-file downloads a file",
+      "vantage": "host",
+      "manual": true,
+      "clause": "SHOULD",
+      "caveat": "Draft. Host-vantage: the download and its confirmation dialog occur outside the sandboxed iframe, so the Runner confirms.",
+      "status": "PASS"
+    },
+    {
+      "id": "app-tools/call",
+      "name": "host calls an app-registered tool",
+      "vantage": "in-view",
+      "manual": true,
+      "clause": "MAY",
+      "caveat": "Draft (App-Provided Tools). Requires the host to expose app-registered tools to the agent; the Runner asks the agent to call it and the harness detects the callback.",
+      "status": "SKIP",
+      "message": "Follow-up conversation checks were skipped after Copilot remounted the app during the earlier attempt."
+    }
+  ]
+}

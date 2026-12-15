@@ -11,6 +11,12 @@ export interface ResultsFile {
   results: SubtestResult[];
 }
 
+/** Verdicts captured from the in-app UI, which does not expose timings. */
+export interface ManualResultsFile extends Omit<ResultsFile, "results"> {
+  captureMethod: "manual";
+  results: Omit<SubtestResult, "durationMs">[];
+}
+
 export function buildResults(
   host: string,
   appName: string,
