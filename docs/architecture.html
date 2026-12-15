@@ -1,34 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCP Apps Conformance — architecture</title>
-<style>
-  :root { --line:#e6e8ec; --muted:#5b6573; --accent:#1a73e8; --ink:#171a1f; --bg:#fff; --code:#0b1020; }
-  * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:1040px; padding:32px 28px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); line-height:1.55; }
-  a { color:var(--accent); }
-  a.nav { text-decoration:none; font-size:13px; margin-right:16px; }
-  h1 { font-size:22px; margin:10px 0 4px; }
-  h2 { font-size:16px; margin:34px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line); }
-  h3 { font-size:14px; margin:20px 0 2px; }
-  p { margin:8px 0; }
-  .lede { color:var(--muted); font-size:14px; }
-  .muted { color:var(--muted); font-size:13px; }
-  code { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; background:#eef1f4; padding:1px 5px; border-radius:4px; }
-  pre { background:var(--code); color:#e7ecf3; border-radius:10px; padding:16px 18px; overflow:auto; font-size:12px; line-height:1.5; }
-  .diagram { margin:16px 0 4px; padding:8px 10px; background:#fff; border:1px solid var(--line); border-radius:10px; }
-  .diagram svg { display:block; width:100%; height:auto; }
-  .card { background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0; }
-  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
-  .grid h3 { margin-top:0; }
-  .grid .card p { font-size:13px; margin:6px 0 0; color:var(--muted); }
-  table { border-collapse:collapse; width:100%; font-size:13px; margin:8px 0; }
-  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
-  th { background:#f6f8fa; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#3c4043; }
-  .tag { font-size:10px; color:#8250df; background:#f3eefc; border-radius:5px; padding:1px 6px; }
-  @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
-</style></head><body>
-<div><a class="nav" href="index.html">← Results</a><a class="nav" href="how-it-works.html">How it works</a></div>
-<h1>Architecture: Host / Runner / TestSuite</h1>
+<title>Architecture | MCP Apps Conformance</title>
+<link rel="icon" href="assets/alpic-favicon-pink.png">
+<link rel="stylesheet" href="assets/site.css">
+</head><body class="page-architecture">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="site-identity"><a href="https://alpic.ai/"><img src="assets/alpic-logo-dark.svg" width="82" height="16" alt="Alpic"></a><span>Labs</span></div>
+    <nav aria-label="Conformance pages">
+      <a href="./">Results</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/alpic-ai/mcp-app-conformance">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<section class="hero" aria-labelledby="page-title">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">[ ALPIC LABS / Architecture ]</p>
+    <h1 id="page-title">Conformance <span>architecture</span></h1>
+    <p class="hero-lede">See how the TestSuite, Runner, and Host work together so every host runs the same suite.</p>
+  </div>
+</section>
+<main id="content" class="wrap" tabindex="-1">
 <p class="lede">How the conformance harness is factored so any host runs the same suite —
 five web chat clients and two Electron desktop apps (Cursor, Goose) today. All the
 platform-specific code lives behind one <code>Host</code> interface.</p>
@@ -183,7 +178,7 @@ t.assert(!r.ok, "hidden tool name surfaced in the conversation");</pre>
 <p>Products differ in behavior — how you enter a prompt, dismiss a modal, verify a
 conversation turn, commit a drafted message — and in which capabilities they support.
 So they are subclasses of a shared <code>BrowserHost</code>, not config rows:</p>
-<table>
+<div class="table-frame" role="region" aria-label="Host adapters" tabindex="0"><table>
   <thead><tr><th>Host</th><th>Prompt entry</th><th>Verify a turn</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td>ChatGPTBrowserHost</td><td><code>#prompt-textarea</code>, mention picker</td><td>backend conversation API</td><td>sends ui/message directly</td></tr>
@@ -194,7 +189,7 @@ So they are subclasses of a shared <code>BrowserHost</code>, not config rows:</p
     <tr><td>GooseBrowserHost <span class="tag">desktop</span></td><td><code>textarea[data-testid=chat-input]</code></td><td>scan renderer DOM</td><td>Electron; attaches over CDP</td></tr>
     <tr><td>CursorBrowserHost <span class="tag">desktop</span></td><td><code>[contenteditable]</code>, fresh “New Agent”</td><td>scan webview frames</td><td>Electron; app renders in a nested <code>vscode-webview://</code></td></tr>
   </tbody>
-</table>
+</table></div>
 <p class="muted">The desktop hosts are the load-bearing evidence that the seam
 generalizes. <code>GooseHost</code>/<code>CursorHost</code> were expected to be peer
 <code>Host</code> implementations with their own transport — in practice both are plain
@@ -254,4 +249,8 @@ if (failed.length) process.exit(1);   // gate your CI on the spec</pre>
 it is complete: implement <code>setup</code>/<code>teardown</code> and the tests that
 need nothing else already run. Playwright is an optional peer dependency — needed only
 for this half, not to serve the suite.</p>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner"><span>MCP Apps Conformance</span><a href="https://alpic.ai/">Built by Alpic <span aria-hidden="true">↗</span></a></div>
+</footer>
 </body></html>
